@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "842229684527",
+    "project_id": "stratifyws",
+    "storage_bucket": "stratifyws.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:842229684527:android:133df72b57d1126f16a9da",
+        "android_client_info": {
+          "package_name": "com.example.stratify"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "842229684527-0b8ea4s0v8hkr4di9n52q481uve5k66q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.stratify",
+            "certificate_hash": "ad031555d3581b2501579b51aba0d99f4a6940f4"
+          }
+        },
+        {
+          "client_id": "842229684527-u007qrsna0m3l1d6eqatjfi1lgcl3pf0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-xWwZuJCyaU3ZswPEaS5_dUG2iFblun4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "842229684527-u007qrsna0m3l1d6eqatjfi1lgcl3pf0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "842229684527-eaqe2pbfr17708j6ca33fq2obi1152se.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.stratify"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
