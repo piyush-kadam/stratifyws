@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:neopop/widgets/buttons/neopop_button/neopop_button.dart';
 import 'package:stratify/screens/ai.dart';
+import 'package:stratify/screens/news.dart';
 import 'package:stratify/screens/post.dart';
 import 'package:stratify/screens/profile.dart';
+import 'package:stratify/screens/tv.dart';
 // ✅ Import your PostPage
 
 class Navbar extends StatelessWidget {
@@ -34,7 +36,16 @@ class Navbar extends StatelessWidget {
           if (!isMobile)
             Row(
               children: [
-                _navItem("Discover"),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const NewsPage()),
+                    );
+                  },
+                  child: _navItem("Discover"),
+                ),
+
                 GestureDetector(
                   onTap: () {
                     Navigator.push(
@@ -45,7 +56,17 @@ class Navbar extends StatelessWidget {
                   child: _navItem("AI Tools"),
                 ),
 
-                _navItem("Matching"),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const StratifyTVPage(),
+                      ),
+                    );
+                  },
+                  child: _navItem("StratifyTv"),
+                ),
 
                 // ✅ Post nav item
                 GestureDetector(

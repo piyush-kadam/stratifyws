@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stratify/sections/chatbot.dart';
 import 'package:stratify/sections/footer.dart';
 import 'package:stratify/sections/hero.dart';
 import 'package:stratify/sections/how_it_works.dart';
@@ -11,20 +12,24 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff5f3ff), // light background
-      body: SingleChildScrollView(
-        child: Column(
-          children: const [
-            Navbar(),
-            HeroSection(),
+      backgroundColor: const Color(0xfff5f3ff),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              children: const [
+                Navbar(),
+                HeroSection(),
+                HowItWorks(),
+                IdeasSection(),
+                Footer(),
+              ],
+            ),
+          ),
 
-            HowItWorks(),
-
-            IdeasSection(),
-
-            Footer(),
-          ],
-        ),
+          // 👇 Floating ChatBot
+          const ChatBot(),
+        ],
       ),
     );
   }

@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'dart:io';
-import 'package:flutter/rendering.dart';
-import 'package:path_provider/path_provider.dart';
+import 'dart:html' as html;
 
 class OutputPage extends StatelessWidget {
   final Map<String, dynamic> result;
 
   const OutputPage({super.key, required this.result});
 
-  // Global keys for capturing widgets as images
   static final GlobalKey _techStackKey = GlobalKey();
   static final GlobalKey _implementationKey = GlobalKey();
 
@@ -25,14 +23,16 @@ class OutputPage extends StatelessWidget {
       );
       Uint8List pngBytes = byteData!.buffer.asUint8List();
 
-      final directory = await getApplicationDocumentsDirectory();
-      final file = File('${directory.path}/$filename');
-      await file.writeAsBytes(pngBytes);
+      final blob = html.Blob([pngBytes], 'image/png');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', filename)
+        ..click();
+      html.Url.revokeObjectUrl(url);
 
-      // Show success message
       ScaffoldMessenger.of(key.currentContext!).showSnackBar(
         SnackBar(
-          content: Text('Downloaded to ${file.path}'),
+          content: Text('Download started'),
           backgroundColor: Colors.green,
         ),
       );
@@ -55,27 +55,25 @@ class OutputPage extends StatelessWidget {
   }) {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(0),
-        ), // Sharp edges
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         child: Container(
           width: MediaQuery.of(context).size.width * 0.9,
           height: MediaQuery.of(context).size.height * 0.9,
           decoration: BoxDecoration(
             color: Colors.white,
-            border: Border.all(color: Colors.grey.shade300, width: 2),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
             children: [
-              // Header with download button
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade900,
-                  border: Border(
-                    bottom: BorderSide(color: Colors.grey.shade300, width: 2),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -83,53 +81,44 @@ class OutputPage extends StatelessWidget {
                     Text(
                       title,
                       style: GoogleFonts.inter(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
                     Row(
                       children: [
                         if (captureKey != null && downloadFilename != null)
-                          Container(
-                            margin: const EdgeInsets.only(right: 12),
-                            child: ElevatedButton.icon(
-                              onPressed: () =>
-                                  _downloadWidget(captureKey, downloadFilename),
-                              icon: Icon(Icons.download, size: 18),
-                              label: Text('Download'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.blue,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(0),
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
+                          ElevatedButton.icon(
+                            onPressed: () =>
+                                _downloadWidget(captureKey, downloadFilename),
+                            icon: Icon(Icons.download, size: 18),
+                            label: Text('Download'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue.shade600,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 10,
                               ),
                             ),
                           ),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.red,
-                            border: Border.all(
-                              color: Colors.red.shade700,
-                              width: 1,
-                            ),
+                        IconButton(
+                          icon: Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 28,
                           ),
-                          child: IconButton(
-                            onPressed: () => Navigator.pop(context),
-                            icon: const Icon(Icons.close, color: Colors.white),
-                          ),
+                          onPressed: () => Navigator.pop(context),
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
-              // Content
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
@@ -143,6 +132,7 @@ class OutputPage extends StatelessWidget {
     );
   }
 
+  // Compact Main grid item with concise preview text but unchanged padding to keep harmonious with the inside container UI
   Widget _buildGridItem({
     required String title,
     required IconData icon,
@@ -150,86 +140,94 @@ class OutputPage extends StatelessWidget {
     required VoidCallback onTap,
     required String description,
   }) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      splashColor: color.withOpacity(0.2),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: Colors.grey.shade300, width: 2),
+          border: Border.all(color: color.withOpacity(0.8), width: 1.8),
+          borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: color.withOpacity(0.15),
+              blurRadius: 10,
+              offset: Offset(0, 6),
             ),
           ],
         ),
+        padding: const EdgeInsets.all(18),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: color,
-                border: Border(
-                  bottom: BorderSide(color: Colors.grey.shade300, width: 2),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(icon, color: Colors.white, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: GoogleFonts.inter(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+            // Header with icon and title
+            Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withOpacity(0.6),
+                        blurRadius: 7,
+                        offset: Offset(0, 2),
                       ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(10),
+                  child: Icon(icon, color: Colors.white, size: 26),
+                ),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
                     ),
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            // Description snippet
+            Text(
+              description,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: Colors.grey.shade800,
+                height: 1.5,
               ),
             ),
-            // Content
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      description,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
-                        fontSize: 14,
-                        color: Colors.grey.shade700,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
-                        border: Border.all(color: color, width: 1),
-                      ),
-                      child: Text(
-                        'VIEW DETAILS',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: color,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                  ],
+            Spacer(),
+            // View details button styled similarly to original
+            Align(
+              alignment: Alignment.bottomRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  border: Border.all(color: color, width: 1.5),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'VIEW DETAILS',
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
             ),
@@ -238,6 +236,8 @@ class OutputPage extends StatelessWidget {
       ),
     );
   }
+
+  // Retain all original inside container UI functions unchanged from your code:
 
   Widget _buildRefinedContent() {
     final refined = result['refined'] ?? {};
@@ -771,8 +771,6 @@ class OutputPage extends StatelessWidget {
                       ),
                     ],
                   ),
-
-                  // Connecting line
                   if (!isLast)
                     Container(
                       margin: const EdgeInsets.only(
@@ -789,6 +787,81 @@ class OutputPage extends StatelessWidget {
             }).toList(),
           ],
         ),
+      ),
+    );
+  }
+
+  // Updated main grid UI: smaller, concise, no scrolling, fits 4 small containers in view with spacing.
+  Widget _buildMainGrid(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    double padding = 18;
+    double itemWidth =
+        (size.width - (padding * 3)) /
+        2; // 2 col grid with padding between and sides
+    double itemHeight = 180;
+
+    return SizedBox(
+      height: itemHeight * 2 + padding,
+      child: GridView.count(
+        physics: NeverScrollableScrollPhysics(),
+        crossAxisCount: 2,
+        crossAxisSpacing: padding,
+        mainAxisSpacing: padding,
+        childAspectRatio: itemWidth / itemHeight,
+        children: [
+          _buildGridItem(
+            title: 'PROBLEM & SOLUTION',
+            icon: Icons.lightbulb_outline,
+            color: Colors.red.shade600,
+            description:
+                'Comprehensive problem analysis and solution breakdown with target audience insights',
+            onTap: () => _showDetailDialog(
+              context,
+              'Problem & Solution Analysis',
+              _buildRefinedContent(),
+            ),
+          ),
+          _buildGridItem(
+            title: 'MVP FLOW',
+            icon: Icons.timeline,
+            color: Colors.blue.shade600,
+            description:
+                'Step-by-step MVP development roadmap with feature prioritization',
+            onTap: () => _showDetailDialog(
+              context,
+              'MVP Development Flow',
+              _buildMVPContent(),
+            ),
+          ),
+          _buildGridItem(
+            title: 'TECH STACK',
+            icon: Icons.settings_input_component,
+            color: Colors.purple.shade600,
+            description:
+                'Interactive technology architecture diagram with downloadable flowchart',
+            onTap: () => _showDetailDialog(
+              context,
+              'Technology Stack Architecture',
+              _buildTechStackFlowchart(),
+              captureKey: _techStackKey,
+              downloadFilename: 'tech_stack_flowchart.png',
+            ),
+          ),
+          _buildGridItem(
+            title: 'IMPLEMENTATION',
+            icon: Icons.schedule,
+            color: Colors.green.shade600,
+            description:
+                'Detailed implementation roadmap with timeline and downloadable chart',
+            onTap: () => _showDetailDialog(
+              context,
+              'Implementation Roadmap',
+              _buildImplementationFlowchart(),
+              captureKey: _implementationKey,
+              downloadFilename: 'implementation_roadmap.png',
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -869,74 +942,8 @@ class OutputPage extends StatelessWidget {
                 ],
               ),
             ),
-
-            const SizedBox(height: 24),
-
-            // Grid of sections - Now shows all 4 at once
-            Expanded(
-              child: GridView.count(
-                crossAxisCount: 2,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 1.2, // Adjusted for better visibility
-                children: [
-                  _buildGridItem(
-                    title: 'PROBLEM & SOLUTION',
-                    icon: Icons.lightbulb_outline,
-                    color: Colors.red.shade600,
-                    description:
-                        'Comprehensive problem analysis and solution breakdown with target audience insights',
-                    onTap: () => _showDetailDialog(
-                      context,
-                      'Problem & Solution Analysis',
-                      _buildRefinedContent(),
-                    ),
-                  ),
-                  _buildGridItem(
-                    title: 'MVP FLOW',
-                    icon: Icons.timeline,
-                    color: Colors.blue.shade600,
-                    description:
-                        'Step-by-step MVP development roadmap with feature prioritization',
-                    onTap: () => _showDetailDialog(
-                      context,
-                      'MVP Development Flow',
-                      _buildMVPContent(),
-                    ),
-                  ),
-                  _buildGridItem(
-                    title: 'TECH STACK',
-                    icon: Icons.settings_input_component,
-                    color: Colors.purple.shade600,
-                    description:
-                        'Interactive technology architecture diagram with downloadable flowchart',
-                    onTap: () => _showDetailDialog(
-                      context,
-                      'Technology Stack Architecture',
-                      _buildTechStackFlowchart(),
-                      captureKey: _techStackKey,
-                      downloadFilename: 'tech_stack_flowchart.png',
-                    ),
-                  ),
-                  _buildGridItem(
-                    title: 'IMPLEMENTATION',
-                    icon: Icons.schedule,
-                    color: Colors.green.shade600,
-                    description:
-                        'Detailed implementation roadmap with timeline and downloadable chart',
-                    onTap: () => _showDetailDialog(
-                      context,
-                      'Implementation Roadmap',
-                      _buildImplementationFlowchart(),
-                      captureKey: _implementationKey,
-                      downloadFilename: 'implementation_roadmap.png',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
+            _buildMainGrid(context),
           ],
         ),
       ),
